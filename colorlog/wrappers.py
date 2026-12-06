@@ -48,11 +48,17 @@ def basicConfig(
     log_colors: typing.Optional[colorlog.formatter.LogColors] = None,
     reset: bool = True,
     secondary_log_colors: typing.Optional[colorlog.formatter.SecondaryLogColors] = None,
-    format: str = "%(log_color)s%(levelname)s%(reset)s:%(name)s:%(message)s",
+    format: typing.Optional[str] = None,
     datefmt: typing.Optional[str] = None,
     **kwargs
 ) -> None:
     """Call ``logging.basicConfig`` and override the formatter it creates."""
+    if format is None:
+        format = {
+            "%": "%(log_color)s%(levelname)s%(reset)s:%(name)s:%(message)s",
+            "{": "{log_color}{levelname}{reset}:{name}:{message}",
+            "$": "${log_color}${levelname}${reset}:${name}:${message}",
+        }[style]
     logging.basicConfig(**kwargs)
 
     def _basicConfig():
