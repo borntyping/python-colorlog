@@ -2,6 +2,8 @@
 
 import logging
 
+import pytest
+
 import colorlog
 
 
@@ -41,3 +43,23 @@ def test_wrappers():
     assert colorlog.critical is not logging.critical
     assert colorlog.log is not logging.log
     assert colorlog.exception is not logging.exception
+
+
+@pytest.mark.parametrize("style", ["%", "{", "$"])
+def test_basicConfig_default_format_styles(style, reset_loggers, monkeypatch):
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    colorlog.basicConfig(style=style)
+    record = logging.makeLogRecord(
+        {"name": "example", "levelname": "INFO", "msg": "message"}
+    )
+    formatter = logging.root.handlers[0].formatter
+    assert formatter.format(record) == "\x1b[32mINFO\x1b[0m:example:message\x1b[0m"
+
+
+@pytest.mark.parametrize(
+    "style, fmt", [("%", "%(message)s"), ("{", "{message}"), ("$", "${message}")]
+)
+def test_basicConfig_explicit_format_styles(style, fmt, reset_loggers):
+    colorlog.basicConfig(style=style, format=fmt, reset=False)
+    record = logging.makeLogRecord({"msg": "message"})
+    assert logging.root.handlers[0].formatter.format(record) == "message"
