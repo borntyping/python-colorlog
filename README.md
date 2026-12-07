@@ -52,6 +52,10 @@ logger = colorlog.getLogger('example')
 logger.addHandler(handler)
 ```
 
+Run it now, within your browser:
+
+[![Run the colorlog sample on env.now](https://env.now/badges/run-now.svg)](https://env.now/bash+python/gh/borntyping/python-colorlog?entrypoint=sample.py)
+
 ### Arguments
 
 `ColoredFormatter` extends [`logging.Formatter`][formatter] and accepts the
