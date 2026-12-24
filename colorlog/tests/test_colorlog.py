@@ -143,6 +143,28 @@ def test_ttycolorlog_notty(create_and_test_logger, monkeypatch):
     )
 
 
+def test_no_color_env(create_and_test_logger, monkeypatch):
+    monkeypatch.setenv("NO_COLOR", "1")
+    create_and_test_logger(validator=lambda line: "\x1b[" not in line)
+
+
+def test_no_color_env_empty(create_and_test_logger, monkeypatch):
+    """An empty NO_COLOR is the same as an unset one."""
+    monkeypatch.setenv("NO_COLOR", "")
+    create_and_test_logger(validator=lambda line: "\x1b[" in line)
+
+
+def test_force_color_env(create_and_test_logger, monkeypatch):
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    create_and_test_logger(no_color=True, validator=lambda line: "\x1b[" in line)
+
+
+def test_force_color_env_empty(create_and_test_logger, monkeypatch):
+    """An empty FORCE_COLOR is the same as an unset one."""
+    monkeypatch.setenv("FORCE_COLOR", "")
+    create_and_test_logger(no_color=True, validator=lambda line: "\x1b[" not in line)
+
+
 if sys.version_info >= (3, 13):
 
     @pytest.mark.parametrize("tty", [True, False])
