@@ -152,10 +152,10 @@ class ColoredFormatter(logging.Formatter):
 
     def _colorize(self):
         """Return False if we should be prevented from printing escape codes."""
-        if self.force_color or "FORCE_COLOR" in os.environ:
+        if self.force_color or os.environ.get("FORCE_COLOR"):
             return True
 
-        if self.no_color or "NO_COLOR" in os.environ:
+        if self.no_color or os.environ.get("NO_COLOR"):
             return False
 
         if self.stream is not None and not self.stream.isatty():
