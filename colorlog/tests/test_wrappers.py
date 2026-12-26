@@ -1,6 +1,9 @@
 """Test the colorlog.wrappers module."""
 
 import logging
+import sys
+
+import pytest
 
 import colorlog
 
@@ -41,3 +44,20 @@ def test_wrappers():
     assert colorlog.critical is not logging.critical
     assert colorlog.log is not logging.log
     assert colorlog.exception is not logging.exception
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 11), reason="stacklevel counts external frames since 3.11"
+)
+def test_wrapper_preserves_caller(reset_loggers, capsys):
+    colorlog.basicConfig(format="%(filename)s:%(funcName)s", reset=False)
+
+    def helper():
+        colorlog.warning("direct")
+        colorlog.log(logging.WARNING, "via helper", stacklevel=2)
+
+    helper()
+    assert capsys.readouterr().err.splitlines() == [
+        "test_wrappers.py:helper",
+        "test_wrappers.py:test_wrapper_preserves_caller",
+    ]
