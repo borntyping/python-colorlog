@@ -87,6 +87,9 @@ def ensure_configured(func):
     def wrapper(*args, **kwargs):
         if len(logging.root.handlers) == 0:
             basicConfig()
+        if sys.version_info >= (3, 11):
+            # Logging counts non-logging frames; skip this wrapper as well.
+            kwargs["stacklevel"] = kwargs.get("stacklevel", 1) + 1
         return func(*args, **kwargs)
 
     return wrapper
