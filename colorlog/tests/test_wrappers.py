@@ -1,6 +1,9 @@
 """Test the colorlog.wrappers module."""
 
+import contextlib
 import logging
+
+import pytest
 
 import colorlog
 
@@ -16,6 +19,28 @@ def test_colorlog_module(test_logger):
 def test_colorlog_basicConfig(test_logger):
     colorlog.basicConfig()
     test_logger(colorlog.getLogger())
+
+
+@pytest.mark.parametrize("use_filename", [True, False])
+@pytest.mark.parametrize("force_color", [True, False])
+def test_basic_config_file_colors(tmp_path, monkeypatch, use_filename, force_color):
+    monkeypatch.setattr(logging.root, "handlers", [])
+    if force_color:
+        monkeypatch.setenv("FORCE_COLOR", "1")
+
+    logfile = tmp_path / "app.log"
+    with contextlib.ExitStack() as resources:
+        if use_filename:
+            colorlog.basicConfig(filename=logfile)
+        else:
+            stream = resources.enter_context(logfile.open("w", encoding="utf-8"))
+            colorlog.basicConfig(stream=stream)
+        resources.callback(logging.root.handlers[0].close)
+        logging.root.warning("warning to a file")
+
+    contents = logfile.read_text(encoding="utf-8")
+    assert "warning to a file" in contents
+    assert ("\x1b[" in contents) == force_color
 
 
 def test_reexports():

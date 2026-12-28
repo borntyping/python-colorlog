@@ -57,6 +57,9 @@ def basicConfig(
 
     def _basicConfig():
         handler = logging.root.handlers[0]
+        stream = kwargs.get("stream")
+        if stream is None and isinstance(handler, logging.FileHandler):
+            stream = handler.stream
         handler.setFormatter(
             colorlog.formatter.ColoredFormatter(
                 fmt=format,
@@ -65,7 +68,7 @@ def basicConfig(
                 log_colors=log_colors,
                 reset=reset,
                 secondary_log_colors=secondary_log_colors,
-                stream=kwargs.get("stream", None),
+                stream=stream,
             )
         )
 
